@@ -100,19 +100,37 @@
 <body class="bg-paper text-ink antialiased">
 
 <div class="app-shell">
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur-md border-b border-line px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-2xl bg-brand text-white flex items-center justify-center font-black text-xs shadow-sm">일지</div>
-      <div>
-        <h1 class="text-base font-black leading-tight text-ink">일지 톡톡</h1>
-        <p id="headerSub" class="text-[11px] font-medium text-muted leading-tight">내 폰 전용 학습일지 도우미</p>
+  <!-- Sticky Header + Top Tab Navigation (avoids bottom-right host badge overlap) -->
+  <div class="sticky top-0 z-30 bg-paper/95 backdrop-blur-md border-b border-line">
+    <header class="px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-brand text-white flex items-center justify-center font-black text-xs shadow-sm">일지</div>
+        <div>
+          <h1 class="text-base font-black leading-tight text-ink">일지 톡톡</h1>
+          <p id="headerSub" class="text-[11px] font-medium text-muted leading-tight">내 폰 전용 학습일지 도우미</p>
+        </div>
       </div>
-    </div>
-    <span id="apiBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-warn-soft text-warn border border-warn/20">API 키 미등록</span>
-  </header>
+      <span id="apiBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-warn-soft text-warn border border-warn/20">API 키 미등록</span>
+    </header>
+    <nav class="px-3 pb-2.5" aria-label="주요 메뉴">
+      <div class="grid grid-cols-3 gap-1.5 bg-white/80 p-1 rounded-2xl border border-line shadow-sm">
+        <button type="button" class="nav-btn active rounded-xl py-2 flex items-center justify-center gap-1.5 text-muted transition" data-tab="today">
+          <span class="text-sm leading-none">📸</span>
+          <span class="text-xs font-bold whitespace-nowrap">오늘 촬영</span>
+        </button>
+        <button type="button" class="nav-btn rounded-xl py-2 flex items-center justify-center gap-1.5 text-muted transition" data-tab="logs">
+          <span class="text-sm leading-none">📝</span>
+          <span class="text-xs font-bold whitespace-nowrap">일지 모음</span>
+        </button>
+        <button type="button" class="nav-btn rounded-xl py-2 flex items-center justify-center gap-1.5 text-muted transition" data-tab="settings">
+          <span class="text-sm leading-none">⚙️</span>
+          <span class="text-xs font-bold whitespace-nowrap">설정</span>
+        </button>
+      </div>
+    </nav>
+  </div>
 
-  <main class="flex-1 px-4 pt-4 pb-24">
+  <main class="flex-1 px-4 pt-4 pb-28">
 
     <!-- TAB 1: 오늘 촬영 보드 -->
     <section id="view-today" class="space-y-4">
@@ -265,22 +283,7 @@
   </main>
 
   <!-- Bottom Navigation -->
-  <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[540px] bg-white/95 backdrop-blur-md border-t border-line px-3 py-2 z-30">
-    <div class="grid grid-cols-3 gap-1.5">
-      <button type="button" class="nav-btn active rounded-2xl py-2 flex flex-col items-center gap-0.5 text-muted" data-tab="today">
-        <span class="text-lg leading-none">📸</span>
-        <span class="text-[11px] font-bold">오늘 촬영</span>
-      </button>
-      <button type="button" class="nav-btn rounded-2xl py-2 flex flex-col items-center gap-0.5 text-muted" data-tab="logs">
-        <span class="text-lg leading-none">📝</span>
-        <span class="text-[11px] font-bold">일지 모음</span>
-      </button>
-      <button type="button" class="nav-btn rounded-2xl py-2 flex flex-col items-center gap-0.5 text-muted" data-tab="settings">
-        <span class="text-lg leading-none">⚙️</span>
-        <span class="text-[11px] font-bold">설정</span>
-      </button>
-    </div>
-  </nav>
+
 </div>
 
 <!-- Student Detail Modal -->
@@ -633,7 +636,7 @@
 
       const subLine = hasMemo
         ? entry.memo.trim().replace(/\n/g, ' ').slice(0, 42) + (entry.memo.trim().length > 42 ? '...' : '')
-        : (pCount > 0 ? `사진 ${pCount}장 저장됨 · 눌러서 AI 요약하기` : '눌러서 문제집 사진 촬영 (최대 10쪽)');
+        : (pCount > 0 ? `사진 ${pCount}장 저장됨 · 눌러서 AI 요약하기` : '눌러서 촬영 (최대 10쪽)');
 
       return `
         <button type="button" class="open-student-btn w-full bg-white rounded-3xl p-4 border border-line shadow-sm hover:border-brand transition text-left flex items-center justify-between gap-3 active:scale-[0.98]" data-sid="${st.id}">
