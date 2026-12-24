@@ -69,6 +69,8 @@
     color: #FFFFFF;
     border-color: #2B4C7E;
   }
+  .subj-btn.active { background: #2B4C7E; color: #FFFFFF; box-shadow: 0 2px 6px rgba(43,76,126,0.25); }
+  .subj-btn.active span:last-child { background: rgba(255,255,255,0.22); color: #FFFFFF; }
   .nav-btn.active {
     color: #2B4C7E;
     background: #E7EEF7;
@@ -151,7 +153,7 @@
       <div id="studentGrid" class="space-y-2.5"></div>
 
       <p class="text-center text-[11px] text-muted px-2">
-        사진은 내 폰 안에만 압축 저장돼요. 카드를 눌러 문제집 사진(최대 10쪽)을 찍고 바로 AI 요약해 보세요!
+        국어·수학을 따로 촬영(각 최대 6장)하면 표 칸에 딱 맞는 1줄(30~35자)로 요약해 줘요!
       </p>
     </section>
 
@@ -275,7 +277,11 @@
           <span id="storageStat" class="text-xs font-bold text-brand font-num">사진 0장</span>
         </div>
         <div class="flex gap-2">
-          <button id="exportLogsBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-line bg-paper text-xs font-bold text-ink hover:border-brand transition">일지 백업 저장</button>
+          <button id="exportLogsBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-line bg-paper text-xs font-bold text-ink hover:border-brand transition">백업 저장</button>
+          <label class="flex-1 py-2.5 rounded-xl border border-line bg-paper text-xs font-bold text-ink hover:border-brand transition text-center cursor-pointer">
+            백업 불러오기
+            <input id="importLogsInput" type="file" accept=".json,application/json" class="hidden">
+          </label>
           <button id="clearDonePhotosBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-warn/40 bg-warn-soft text-xs font-bold text-warn hover:opacity-90 transition">완료된 사진 비우기</button>
         </div>
         <p class="text-[11px] text-muted">한글(HWP) 작성이 끝난 날짜의 사진만 비우면 요약 텍스트는 그대로 남고 폰 용량이 확 줄어요.</p>
@@ -289,9 +295,9 @@
 </div>
 
 <!-- Student Detail Modal -->
-<div id="detailModal" class="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm hidden flex items-end sm:items-center justify-center px-2 pt-3 pb-20 sm:p-4">
-  <div class="modal-pop w-full max-w-[540px] max-h-[calc(100dvh-6rem)] bg-white rounded-3xl flex flex-col overflow-hidden shadow-xl">
-    <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
+<div id="detailModal" class="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm hidden flex items-end sm:items-center justify-center px-2 pt-3 pb-16 sm:p-4">
+  <div class="modal-pop w-full max-w-[540px] max-h-[calc(100dvh-5rem)] bg-white rounded-3xl flex flex-col overflow-hidden shadow-xl">
+    <div class="px-5 py-3 border-b border-line flex items-center justify-between">
       <div>
         <h3 id="modalTitle" class="text-base font-black text-ink"></h3>
         <p id="modalSub" class="text-xs text-muted font-num"></p>
@@ -299,12 +305,24 @@
       <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-paper text-sm font-bold text-muted hover:text-ink" aria-label="닫기">×</button>
     </div>
 
-    <div class="p-4 pb-6 overflow-y-auto space-y-4">
-      <!-- 4 Photo Slots -->
+    <div class="p-4 pb-6 overflow-y-auto space-y-3.5">
+      <!-- Subject Switcher: 국어 / 수학 -->
+      <div class="grid grid-cols-2 gap-1.5 bg-paper p-1 rounded-2xl border border-line">
+        <button id="subjKorBtn" type="button" class="subj-btn active rounded-xl py-2 px-3 text-xs font-extrabold flex items-center justify-center gap-1.5 transition" data-subj="kor">
+          <span>📘 국어</span>
+          <span id="subjKorBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/80 text-muted">미촬영</span>
+        </button>
+        <button id="subjMathBtn" type="button" class="subj-btn rounded-xl py-2 px-3 text-xs font-extrabold flex items-center justify-center gap-1.5 transition text-muted" data-subj="math">
+          <span>🧮 수학</span>
+          <span id="subjMathBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/80 text-muted">미촬영</span>
+        </button>
+      </div>
+
+      <!-- Photo Slots (max 6 per subject) -->
       <div>
         <div class="flex items-center justify-between mb-2">
-          <p class="text-xs font-bold text-ink">문제집 사진 (최대 10쪽)</p>
-          <span id="modalPhotoCount" class="text-xs font-bold font-num text-brand">0 / 10장</span>
+          <p id="photoSectionTitle" class="text-xs font-bold text-ink">국어 문제집 사진 (최대 6장)</p>
+          <span id="modalPhotoCount" class="text-xs font-bold font-num text-brand">0 / 6장</span>
         </div>
         <div id="photoSlotsGrid" class="grid grid-cols-4 gap-2"></div>
 
@@ -324,12 +342,12 @@
       <div class="rounded-2xl bg-brand-soft/70 p-3 border border-brand/15 space-y-2">
         <button id="aiSummarizeBtn" type="button" class="w-full py-3 rounded-xl bg-brand text-white font-extrabold text-sm hover:bg-brand-dark transition flex items-center justify-center gap-2 disabled:opacity-60">
           <span id="aiBtnIcon">✨</span>
-          <span id="aiBtnText">AI 자동 요약하기 (사진 → 3줄 요약)</span>
+          <span id="aiBtnText">국어 1줄 요약하기 (30~35자)</span>
         </button>
         <div class="flex items-center justify-between gap-2 px-1">
           <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink cursor-pointer">
             <input id="autoDeleteToggle" type="checkbox" checked class="w-3.5 h-3.5 accent-[#2B4C7E] rounded">
-            <span>AI 요약 성공 시 사진 자동 삭제 (용량 절약)</span>
+            <span>요약 성공 시 해당 과목 사진 자동 삭제</span>
           </label>
         </div>
         <div class="flex gap-2">
@@ -342,18 +360,39 @@
         </div>
       </div>
 
-      <!-- Memo / HWP Summary Area -->
-      <div class="space-y-2">
+      <!-- Dual 1-line Memo Area (표 칸용 국어/수학 1줄) -->
+      <div class="space-y-2.5 pt-1">
         <div class="flex items-center justify-between">
-          <label class="text-xs font-bold text-ink" for="modalMemo">한글(HWP) 학습일지 메모</label>
-          <button id="copyMemoBtn" type="button" class="text-xs font-bold text-brand hover:underline">문장 복사</button>
+          <span class="text-xs font-extrabold text-ink">한글(HWP) 표 칸용 1줄 메모</span>
+          <button id="copyMemoBtn" type="button" class="text-xs font-bold text-brand hover:underline">국어+수학 복사</button>
         </div>
-        <textarea id="modalMemo" rows="5" placeholder="AI 요약 결과가 여기에 자동으로 들어가요. 직접 고쳐 써도 됩니다." class="w-full rounded-2xl border border-line bg-paper p-3 text-sm text-ink leading-relaxed focus:outline-none focus:border-brand"></textarea>
 
-        <div class="flex items-center gap-2">
+        <div class="rounded-2xl border border-line bg-paper p-2.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <label for="modalMemoKor" class="text-[11px] font-extrabold text-brand">📘 국어 (1줄)</label>
+            <div class="flex items-center gap-2">
+              <span id="korCharCount" class="text-[10px] font-bold font-num text-muted">0 / 35자</span>
+              <button id="copyKorBtn" type="button" class="text-[11px] font-bold text-brand hover:underline">복사</button>
+            </div>
+          </div>
+          <input id="modalMemoKor" type="text" placeholder="국어 1줄 요약이 여기에 들어가요" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-xs text-ink focus:outline-none focus:border-brand">
+        </div>
+
+        <div class="rounded-2xl border border-line bg-paper p-2.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <label for="modalMemoMath" class="text-[11px] font-extrabold text-brand">🧮 수학 (1줄)</label>
+            <div class="flex items-center gap-2">
+              <span id="mathCharCount" class="text-[10px] font-bold font-num text-muted">0 / 35자</span>
+              <button id="copyMathBtn" type="button" class="text-[11px] font-bold text-brand hover:underline">복사</button>
+            </div>
+          </div>
+          <input id="modalMemoMath" type="text" placeholder="수학 1줄 요약이 여기에 들어가요" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-xs text-ink focus:outline-none focus:border-brand">
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
           <button id="saveMemoBtn" type="button" class="flex-1 py-3 rounded-xl bg-ink text-white text-xs font-extrabold hover:opacity-90 transition">메모 저장</button>
           <button id="toggleDoneBtn" type="button" class="px-4 py-3 rounded-xl border border-line bg-paper text-xs font-bold text-ink transition">
-            한글 작성 완료 체크
+            한글 작성 완료
           </button>
         </div>
       </div>
@@ -476,11 +515,8 @@
     { id: 's5', name: '5번', note: '예: 초6' }
   ];
 
-  const DEFAULT_PROMPT = `너는 지역아동센터 학습일지 작성 도우미야. 첨부한 문제집 사진 전체를 보고, 아래 형식에 맞춰 한글(HWP) 학습일지에 그대로 옮겨 적기 좋게 2~3줄로 간략하고 자연스럽게 요약해 줘. (이름이나 개인정보는 쓰지 말고, 내용만 정확하게!)
-
-• 학습 과목/단원: (사진에서 보이는 단원명 또는 주제)
-• 학습 내용 및 상태: (잘 푼 부분 / 틀리거나 헷갈린 문제 유형)
-• 지도·칭찬 포인트: (다음에 한 번 더 볼 부분 또는 격려 문구)`;
+  const DEFAULT_PROMPT = `너는 지역아동센터 학습일지 작성 도우미야. 첨부한 {과목} 문제집 사진을 보고, 한글(HWP) A4 표 칸 딱 한 줄에 들어가게 공백 포함 30~35자 이내의 한 문장으로 요약해 줘. 줄바꿈, 앞머리 기호(•, -), 과목명('국어:', '수학:'), 아이 이름 없이 학습 내용과 성취 상태만 깔끔하게 써 줘.
+예시: 받아쓰기와 문장 부호를 익히고 끝맺음 표현을 정확히 씀.`;
 
   let students = store.get('ilji_students', DEFAULT_STUDENTS);
   let logs = store.get('ilji_logs', {}); // key: `${dateIso}_${studentId}` -> { date, studentId, memo, done, photoCount, updatedAt }
@@ -491,6 +527,10 @@
     store.set('ilji_model', modelName);
   }
   let customPrompt = store.get('ilji_prompt', DEFAULT_PROMPT);
+  if (!customPrompt || customPrompt.includes('아래 형식에 맞춰 한글(HWP) 학습일지에 그대로 옮겨 적기 좋게 2~3줄로')) {
+    customPrompt = DEFAULT_PROMPT;
+    store.set('ilji_prompt', customPrompt);
+  }
   let autoDeletePhotos = store.get('ilji_auto_delete', true);
   let logViewMode = 'list';
   let logSelectedDate = null;
@@ -502,6 +542,7 @@
   let activeDate = todayIso();
   let activeModalKey = null;
   let activeModalStudent = null;
+  let activeModalSubject = 'kor';
   let activeModalPhotos = [];
   let logStatusFilter = 'all';
   let logStudentFilter = 'all';
@@ -618,36 +659,96 @@
 
   document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
+  /* ---------------- SUBJECT HELPERS ---------------- */
+  const MAX_PHOTOS_PER_SUBJ = 6;
+  function subjLabel(subj) {
+    return subj === 'math' ? '수학' : '국어';
+  }
+  function subjPhotoKey(baseKey, subj) {
+    return `${baseKey}_${subj}`;
+  }
+  function combineMemo(kor, math) {
+    const parts = [];
+    const k = (kor || '').trim();
+    const m = (math || '').trim();
+    if (k) parts.push(`국어: ${k}`);
+    if (m) parts.push(`수학: ${m}`);
+    return parts.join('\n');
+  }
+  function getEntryKor(entry) {
+    if (!entry) return '';
+    return typeof entry.memoKor === 'string' ? entry.memoKor : '';
+  }
+  function getEntryMath(entry) {
+    if (!entry) return '';
+    return typeof entry.memoMath === 'string' ? entry.memoMath : '';
+  }
+  function buildSubjectPrompt(subj) {
+    return (customPrompt || DEFAULT_PROMPT).replace(/\{과목\}/g, subjLabel(subj));
+  }
+  function updateCharCounter(inputId, countId) {
+    const val = (document.getElementById(inputId).value || '').trim();
+    const el = document.getElementById(countId);
+    if (!el) return;
+    el.textContent = `${val.length} / 35자`;
+    if (val.length > 38) {
+      el.className = 'text-[10px] font-bold font-num text-warn';
+    } else if (val.length > 0) {
+      el.className = 'text-[10px] font-bold font-num text-ok';
+    } else {
+      el.className = 'text-[10px] font-bold font-num text-muted';
+    }
+  }
+
   /* ---------------- TAB 1: TODAY BOARD ---------------- */
   function renderTodayBoard() {
     document.getElementById('activeDateLabel').textContent = formatDateKo(activeDate);
     const grid = document.getElementById('studentGrid');
-    let summarizedCount = 0;
+    let fullDoneCount = 0;
 
     grid.innerHTML = students.map(st => {
       const k = entryKey(activeDate, st.id);
       const entry = logs[k] || {};
-      const pCount = entry.photoCount || 0;
-      const hasMemo = Boolean(entry.memo && entry.memo.trim());
-      if (hasMemo) summarizedCount++;
+      const korText = getEntryKor(entry).trim();
+      const mathText = getEntryMath(entry).trim();
+      const legacyMemo = (!korText && !mathText && entry.memo) ? entry.memo.trim() : '';
+      const hasKor = Boolean(korText);
+      const hasMath = Boolean(mathText);
+      const hasAny = hasKor || hasMath || Boolean(legacyMemo);
+      const bothDone = hasKor && hasMath;
+      if (bothDone) fullDoneCount++;
 
-      let badgeHtml = `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-paper text-muted border border-line">미촬영</span>`;
-      if (entry.done) {
-        badgeHtml = `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-ok-soft text-ok">한글 완료 ✓</span>`;
-      } else if (hasMemo) {
-        badgeHtml = `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-brand-soft text-brand">요약 완료</span>`;
-      } else if (pCount > 0) {
-        badgeHtml = `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-warn-soft text-warn">사진 ${pCount}/4</span>`;
+      const pKor = entry.photoCountKor || 0;
+      const pMath = entry.photoCountMath || 0;
+
+      const korPill = hasKor
+        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-soft text-brand">국어 ✓</span>`
+        : (pKor > 0 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-warn-soft text-warn">국어 ${pKor}</span>` : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-paper text-muted border border-line">국어</span>`);
+      const mathPill = hasMath
+        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-soft text-brand">수학 ✓</span>`
+        : (pMath > 0 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-warn-soft text-warn">수학 ${pMath}</span>` : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-paper text-muted border border-line">수학</span>`);
+
+      const rightBadge = entry.done
+        ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-ok-soft text-ok">완료 ✓</span>`
+        : `<div class="flex flex-col items-end gap-1">${korPill}${mathPill}</div>`;
+
+      let subLine = '눌러서 국어·수학 촬영 (각 최대 6장)';
+      if (hasKor && hasMath) {
+        subLine = `국어: ${korText.slice(0, 14)}${korText.length > 14 ? '…' : ''} · 수학: ${mathText.slice(0, 14)}${mathText.length > 14 ? '…' : ''}`;
+      } else if (hasKor) {
+        subLine = `국어: ${korText}`;
+      } else if (hasMath) {
+        subLine = `수학: ${mathText}`;
+      } else if (legacyMemo) {
+        subLine = legacyMemo.replace(/\n/g, ' ').slice(0, 36);
+      } else if (pKor > 0 || pMath > 0) {
+        subLine = `사진 저장됨 (국어 ${pKor}장 · 수학 ${pMath}장)`;
       }
-
-      const subLine = hasMemo
-        ? entry.memo.trim().replace(/\n/g, ' ').slice(0, 42) + (entry.memo.trim().length > 42 ? '...' : '')
-        : (pCount > 0 ? `사진 ${pCount}장 저장됨 · 눌러서 AI 요약하기` : '눌러서 촬영 (최대 10쪽)');
 
       return `
         <button type="button" class="open-student-btn w-full bg-white rounded-3xl p-4 border border-line shadow-sm hover:border-brand transition text-left flex items-center justify-between gap-3 active:scale-[0.98]" data-sid="${st.id}">
           <div class="flex items-center gap-3 min-w-0 flex-1">
-            <div class="w-11 h-11 rounded-2xl ${hasMemo ? 'bg-brand text-white' : 'bg-paper text-ink border border-line'} flex items-center justify-center font-black text-sm shrink-0">
+            <div class="w-11 h-11 rounded-2xl ${bothDone ? 'bg-brand text-white' : (hasAny ? 'bg-brand-soft text-brand border border-brand/20' : 'bg-paper text-ink border border-line')} flex items-center justify-center font-black text-sm shrink-0">
               ${st.name.slice(0, 2)}
             </div>
             <div class="min-w-0 flex-1">
@@ -658,12 +759,12 @@
               <p class="text-xs text-muted truncate mt-0.5">${subLine}</p>
             </div>
           </div>
-          <div class="shrink-0">${badgeHtml}</div>
+          <div class="shrink-0">${rightBadge}</div>
         </button>
       `;
     }).join('');
 
-    document.getElementById('todayProgressText').textContent = `오늘 요약 완료: ${summarizedCount} / ${students.length}명`;
+    document.getElementById('todayProgressText').textContent = `오늘 국어·수학 완료: ${fullDoneCount} / ${students.length}명`;
 
     grid.querySelectorAll('.open-student-btn').forEach(btn => {
       btn.addEventListener('click', () => openStudentModal(btn.dataset.sid));
@@ -684,19 +785,52 @@
   });
 
   /* ---------------- STUDENT DETAIL MODAL ---------------- */
+  async function loadSubjectPhotos() {
+    if (!activeModalKey) return;
+    activeModalPhotos = await idbGetPhotos(subjPhotoKey(activeModalKey, activeModalSubject));
+    renderPhotoSlots();
+    updateSubjectSwitcherUI();
+  }
+
+  function updateSubjectSwitcherUI() {
+    const entry = logs[activeModalKey] || {};
+    const isKor = activeModalSubject === 'kor';
+    const korBtn = document.getElementById('subjKorBtn');
+    const mathBtn = document.getElementById('subjMathBtn');
+    korBtn.classList.toggle('active', isKor);
+    korBtn.classList.toggle('text-muted', !isKor);
+    mathBtn.classList.toggle('active', !isKor);
+    mathBtn.classList.toggle('text-muted', isKor);
+
+    const hasKor = Boolean(getEntryKor(entry).trim());
+    const hasMath = Boolean(getEntryMath(entry).trim());
+    const pKor = activeModalSubject === 'kor' ? activeModalPhotos.length : (entry.photoCountKor || 0);
+    const pMath = activeModalSubject === 'math' ? activeModalPhotos.length : (entry.photoCountMath || 0);
+
+    document.getElementById('subjKorBadge').textContent = hasKor ? '완료 ✓' : (pKor > 0 ? `사진 ${pKor}` : '미촬영');
+    document.getElementById('subjMathBadge').textContent = hasMath ? '완료 ✓' : (pMath > 0 ? `사진 ${pMath}` : '미촬영');
+
+    const lbl = subjLabel(activeModalSubject);
+    document.getElementById('photoSectionTitle').textContent = `${lbl} 문제집 사진 (최대 ${MAX_PHOTOS_PER_SUBJ}장)`;
+    document.getElementById('aiBtnText').textContent = `${lbl} 1줄 요약하기 (30~35자)`;
+  }
+
   async function openStudentModal(sid) {
     const st = students.find(x => x.id === sid);
     if (!st) return;
     activeModalStudent = st;
     activeModalKey = entryKey(activeDate, st.id);
-    activeModalPhotos = await idbGetPhotos(activeModalKey);
+    activeModalSubject = 'kor';
 
     const entry = logs[activeModalKey] || {};
     document.getElementById('modalTitle').textContent = `${st.name} ${st.note ? `(${st.note})` : ''}`;
     document.getElementById('modalSub').textContent = formatDateKo(activeDate);
-    document.getElementById('modalMemo').value = entry.memo || '';
+    document.getElementById('modalMemoKor').value = getEntryKor(entry);
+    document.getElementById('modalMemoMath').value = getEntryMath(entry);
+    updateCharCounter('modalMemoKor', 'korCharCount');
+    updateCharCounter('modalMemoMath', 'mathCharCount');
     updateModalDoneBtn(Boolean(entry.done));
-    renderPhotoSlots();
+    await loadSubjectPhotos();
     document.getElementById('detailModal').classList.remove('hidden');
   }
 
@@ -706,6 +840,20 @@
     activeModalStudent = null;
     renderTodayBoard();
   }
+
+  document.getElementById('subjKorBtn').addEventListener('click', async () => {
+    if (activeModalSubject === 'kor') return;
+    activeModalSubject = 'kor';
+    await loadSubjectPhotos();
+  });
+  document.getElementById('subjMathBtn').addEventListener('click', async () => {
+    if (activeModalSubject === 'math') return;
+    activeModalSubject = 'math';
+    await loadSubjectPhotos();
+  });
+
+  document.getElementById('modalMemoKor').addEventListener('input', () => updateCharCounter('modalMemoKor', 'korCharCount'));
+  document.getElementById('modalMemoMath').addEventListener('input', () => updateCharCounter('modalMemoMath', 'mathCharCount'));
 
   document.getElementById('closeModalBtn').addEventListener('click', closeModal);
   document.getElementById('detailModal').addEventListener('click', (e) => {
@@ -724,16 +872,16 @@
   }
 
   function renderPhotoSlots() {
-    document.getElementById('modalPhotoCount').textContent = `${activeModalPhotos.length} / 10장`;
+    document.getElementById('modalPhotoCount').textContent = `${activeModalPhotos.length} / ${MAX_PHOTOS_PER_SUBJ}장`;
     const grid = document.getElementById('photoSlotsGrid');
     let html = '';
-    const totalSlots = Math.min(10, Math.max(4, activeModalPhotos.length + 1));
+    const totalSlots = Math.min(MAX_PHOTOS_PER_SUBJ, Math.max(4, activeModalPhotos.length + 1));
     for (let i = 0; i < totalSlots; i++) {
       const dataUrl = activeModalPhotos[i];
       if (dataUrl) {
         html += `
           <div class="relative aspect-[3/4] rounded-xl overflow-hidden border border-line bg-paper">
-            <img src="${dataUrl}" data-idx="${i}" class="zoom-photo w-full h-full object-cover cursor-pointer" alt="문제집 ${i + 1}쪽">
+            <img src="${dataUrl}" data-idx="${i}" class="zoom-photo w-full h-full object-cover cursor-pointer" alt="${subjLabel(activeModalSubject)} ${i + 1}쪽">
             <button type="button" class="del-photo absolute top-1 right-1 w-5 h-5 rounded-full bg-black/65 text-white text-xs font-bold flex items-center justify-center" data-idx="${i}" aria-label="사진 삭제">×</button>
           </div>
         `;
@@ -757,9 +905,11 @@
     grid.querySelectorAll('.del-photo').forEach(btn => {
       btn.addEventListener('click', async () => {
         activeModalPhotos.splice(Number(btn.dataset.idx), 1);
-        await idbSetPhotos(activeModalKey, activeModalPhotos);
-        syncLogMeta({ photoCount: activeModalPhotos.length });
+        await idbSetPhotos(subjPhotoKey(activeModalKey, activeModalSubject), activeModalPhotos);
+        const countField = activeModalSubject === 'math' ? { photoCountMath: activeModalPhotos.length } : { photoCountKor: activeModalPhotos.length };
+        syncLogMeta(countField);
         renderPhotoSlots();
+        updateSubjectSwitcherUI();
       });
     });
   }
@@ -773,17 +923,21 @@
 
   function syncLogMeta(patch) {
     if (!activeModalKey || !activeModalStudent) return;
-    const prev = logs[activeModalKey] || { date: activeDate, studentId: activeModalStudent.id, memo: '', done: false, photoCount: 0 };
-    logs[activeModalKey] = { ...prev, ...patch, updatedAt: Date.now() };
+    const prev = logs[activeModalKey] || { date: activeDate, studentId: activeModalStudent.id, memo: '', memoKor: '', memoMath: '', done: false, photoCountKor: 0, photoCountMath: 0 };
+    const next = { ...prev, ...patch, updatedAt: Date.now() };
+    if (typeof patch.memoKor === 'string' || typeof patch.memoMath === 'string') {
+      next.memo = combineMemo(next.memoKor, next.memoMath);
+    }
+    next.photoCount = (next.photoCountKor || 0) + (next.photoCountMath || 0);
+    logs[activeModalKey] = next;
     store.set('ilji_logs', logs);
   }
 
   async function handleFiles(fileList) {
     if (!fileList || fileList.length === 0 || !activeModalKey) return;
-    const MAX_PHOTOS = 10;
-    const room = MAX_PHOTOS - activeModalPhotos.length;
+    const room = MAX_PHOTOS_PER_SUBJ - activeModalPhotos.length;
     if (room <= 0) {
-      showToast('최대 10장이 꽉 찼어요. 필요 없는 사진을 지우고 찍어주세요.');
+      showToast(`${subjLabel(activeModalSubject)} 사진은 최대 ${MAX_PHOTOS_PER_SUBJ}장까지 저장할 수 있어요.`);
       return;
     }
     const targets = [...fileList].slice(0, room);
@@ -794,10 +948,12 @@
         activeModalPhotos.push(dataUrl);
       } catch {}
     }
-    await idbSetPhotos(activeModalKey, activeModalPhotos);
-    syncLogMeta({ photoCount: activeModalPhotos.length });
+    await idbSetPhotos(subjPhotoKey(activeModalKey, activeModalSubject), activeModalPhotos);
+    const countField = activeModalSubject === 'math' ? { photoCountMath: activeModalPhotos.length } : { photoCountKor: activeModalPhotos.length };
+    syncLogMeta(countField);
     renderPhotoSlots();
-    showToast(`사진 ${targets.length}장 저장 완료!`);
+    updateSubjectSwitcherUI();
+    showToast(`${subjLabel(activeModalSubject)} 사진 ${targets.length}장 저장 완료!`);
   }
 
   document.getElementById('cameraInput').addEventListener('change', (e) => {
@@ -810,29 +966,45 @@
   });
 
   document.getElementById('saveMemoBtn').addEventListener('click', () => {
-    const memo = document.getElementById('modalMemo').value.trim();
-    syncLogMeta({ memo });
-    showToast('메모를 저장했어요!');
+    const memoKor = document.getElementById('modalMemoKor').value.trim();
+    const memoMath = document.getElementById('modalMemoMath').value.trim();
+    syncLogMeta({ memoKor, memoMath });
+    updateSubjectSwitcherUI();
+    showToast('국어·수학 메모를 저장했어요!');
     renderTodayBoard();
   });
 
+  document.getElementById('copyKorBtn').addEventListener('click', () => {
+    const t = document.getElementById('modalMemoKor').value.trim();
+    if (!t) { showToast('복사할 국어 메모가 없어요.'); return; }
+    copyText(t, '국어 1줄 요약을 복사했어요!');
+  });
+  document.getElementById('copyMathBtn').addEventListener('click', () => {
+    const t = document.getElementById('modalMemoMath').value.trim();
+    if (!t) { showToast('복사할 수학 메모가 없어요.'); return; }
+    copyText(t, '수학 1줄 요약을 복사했어요!');
+  });
   document.getElementById('copyMemoBtn').addEventListener('click', () => {
-    const memo = document.getElementById('modalMemo').value.trim();
-    if (!memo) { showToast('복사할 메모가 아직 없어요.'); return; }
-    copyText(memo, '요약 문장을 복사했어요! 한글(HWP)에 붙여넣으세요.');
+    const combined = combineMemo(
+      document.getElementById('modalMemoKor').value,
+      document.getElementById('modalMemoMath').value
+    );
+    if (!combined) { showToast('복사할 메모가 아직 없어요.'); return; }
+    copyText(combined, '국어+수학 요약을 한 번에 복사했어요!');
   });
 
   document.getElementById('toggleDoneBtn').addEventListener('click', () => {
-    const memo = document.getElementById('modalMemo').value.trim();
+    const memoKor = document.getElementById('modalMemoKor').value.trim();
+    const memoMath = document.getElementById('modalMemoMath').value.trim();
     const curDone = Boolean((logs[activeModalKey] || {}).done);
-    syncLogMeta({ memo, done: !curDone });
+    syncLogMeta({ memoKor, memoMath, done: !curDone });
     updateModalDoneBtn(!curDone);
     showToast(!curDone ? '한글 작성 완료로 표시했어요!' : '미작성 상태로 되돌렸어요.');
     renderTodayBoard();
   });
 
   document.getElementById('copyPromptOnlyBtn').addEventListener('click', () => {
-    copyText(customPrompt, '프롬프트를 복사했어요! 제미나이 앱에 찍은 사진들과 함께 붙여넣으세요.');
+    copyText(buildSubjectPrompt(activeModalSubject), `${subjLabel(activeModalSubject)} 프롬프트를 복사했어요!`);
   });
 
   document.getElementById('clearThisPhotosBtn').addEventListener('click', async () => {
@@ -841,10 +1013,12 @@
       return;
     }
     activeModalPhotos = [];
-    await idbDeletePhotos(activeModalKey);
-    syncLogMeta({ photoCount: 0 });
+    await idbDeletePhotos(subjPhotoKey(activeModalKey, activeModalSubject));
+    const countField = activeModalSubject === 'math' ? { photoCountMath: 0 } : { photoCountKor: 0 };
+    syncLogMeta(countField);
     renderPhotoSlots();
-    showToast('사진을 비웠어요. 요약 메모는 그대로 안전하게 남아있어요!');
+    updateSubjectSwitcherUI();
+    showToast(`${subjLabel(activeModalSubject)} 사진을 비웠어요. 메모는 안전하게 남아있어요!`);
   });
 
   /* ---------------- GEMINI API AUTO SUMMARIZE ---------------- */
@@ -856,19 +1030,21 @@
       return;
     }
     if (activeModalPhotos.length === 0) {
-      showToast('먼저 문제집 사진을 1장 이상 찍어주세요.');
+      showToast(`먼저 ${subjLabel(activeModalSubject)} 문제집 사진을 1장 이상 찍어주세요.`);
       return;
     }
 
+    const subj = activeModalSubject;
+    const lbl = subjLabel(subj);
     const btn = document.getElementById('aiSummarizeBtn');
     const txt = document.getElementById('aiBtnText');
     const icon = document.getElementById('aiBtnIcon');
     btn.disabled = true;
     icon.textContent = '⏳';
-    txt.textContent = `사진 ${activeModalPhotos.length}장 분석 중...`;
+    txt.textContent = `${lbl} 사진 ${activeModalPhotos.length}장 요약 중...`;
 
     try {
-      const parts = [{ text: customPrompt }];
+      const parts = [{ text: buildSubjectPrompt(subj) }];
       activeModalPhotos.forEach(dataUrl => {
         const base64 = dataUrl.split(',')[1];
         if (base64) {
@@ -889,27 +1065,41 @@
         throw new Error(errMsg);
       }
 
-      const summary = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+      let summary = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
       if (!summary) throw new Error('응답이 비어있어요. 사진을 다시 찍어 시도해 주세요.');
 
-      document.getElementById('modalMemo').value = summary;
+      // Keep single clean line without leading bullets or subject prefix
+      summary = summary.replace(/\r?\n+/g, ' ').replace(/^[•\-*\s]+/, '').replace(/^(국어|수학)\s*[:：]\s*/, '').trim();
+
+      if (subj === 'math') {
+        document.getElementById('modalMemoMath').value = summary;
+        updateCharCounter('modalMemoMath', 'mathCharCount');
+      } else {
+        document.getElementById('modalMemoKor').value = summary;
+        updateCharCounter('modalMemoKor', 'korCharCount');
+      }
+
+      const patch = subj === 'math' ? { memoMath: summary } : { memoKor: summary };
       if (autoDeletePhotos) {
         activeModalPhotos = [];
-        await idbDeletePhotos(activeModalKey);
-        syncLogMeta({ memo: summary, photoCount: 0 });
+        await idbDeletePhotos(subjPhotoKey(activeModalKey, subj));
+        if (subj === 'math') patch.photoCountMath = 0; else patch.photoCountKor = 0;
+        syncLogMeta(patch);
         renderPhotoSlots();
         refreshStorageStat();
-        showToast('AI 요약 저장 & 사진 자동 정리 완료!');
+        showToast(`${lbl} 1줄 요약 저장 & 사진 자동 정리 완료!`);
       } else {
-        syncLogMeta({ memo: summary });
-        showToast('AI 요약 완료! 자동으로 저장했어요.');
+        syncLogMeta(patch);
+        showToast(`${lbl} 1줄 요약 완료! 자동으로 저장했어요.`);
       }
+      updateSubjectSwitcherUI();
+      renderTodayBoard();
     } catch (err) {
       showToast(`요약 실패: ${String(err.message).slice(0, 60)}`);
     } finally {
       btn.disabled = false;
       icon.textContent = '✨';
-      txt.textContent = 'AI 자동 요약하기 (사진 → 3줄 요약)';
+      txt.textContent = `${subjLabel(activeModalSubject)} 1줄 요약하기 (30~35자)`;
     }
   });
 
@@ -1263,7 +1453,11 @@
     for (const [key, entry] of Object.entries(logs)) {
       if (entry.done && entry.photoCount > 0) {
         await idbDeletePhotos(key);
+        await idbDeletePhotos(`${key}_kor`);
+        await idbDeletePhotos(`${key}_math`);
         logs[key].photoCount = 0;
+        logs[key].photoCountKor = 0;
+        logs[key].photoCountMath = 0;
         cleared++;
       }
     }
@@ -1272,6 +1466,36 @@
     renderTodayBoard();
     showToast(cleared > 0 ? `완료된 ${cleared}건의 사진을 비웠어요!` : '비울 완료 사진이 없어요.');
   });
+
+  const importInp = document.getElementById('importLogsInput');
+  if (importInp) {
+    importInp.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (parsed && parsed.logs && typeof parsed.logs === 'object') {
+            logs = { ...logs, ...parsed.logs };
+            store.set('ilji_logs', logs);
+          }
+          if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) {
+            students = parsed.students;
+            store.set('ilji_students', students);
+            renderStudentSettings();
+          }
+          renderTodayBoard();
+          renderLogsTab();
+          showToast('백업 파일을 성공적으로 불러왔어요!');
+        } catch {
+          showToast('올바른 백업(.json) 파일이 아니에요.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+  }
 
   /* ---------------- INIT ---------------- */
   if ('serviceWorker' in navigator) {
