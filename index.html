@@ -234,14 +234,16 @@
           <div class="flex items-center justify-between gap-2">
             <label class="text-xs font-bold text-muted" for="modelSelect">사용 모델</label>
             <select id="modelSelect" class="rounded-xl border border-line bg-paper px-3 py-1.5 text-xs font-bold text-ink focus:outline-none focus:border-brand">
-              <option value="gemini-2.5-flash">gemini-2.5-flash (추천 · 빠름)</option>
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (가벼움)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (추천 · 무료 500회/일)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (최신 고품질 · 무료 20회/일)</option>
+              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (가벼움 · 무료 500회/일)</option>
             </select>
           </div>
           <div class="flex gap-2">
             <button id="saveApiBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand-dark transition">저장하기</button>
             <button id="testApiBtn" type="button" class="px-4 py-2.5 rounded-xl border border-line bg-paper text-xs font-bold text-ink hover:border-brand transition">연결 테스트</button>
           </div>
+          <div id="apiTestStatus" class="hidden rounded-xl px-3 py-2 text-[11px] font-semibold leading-relaxed break-words"></div>
           <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-bold text-brand hover:underline">→ Google AI Studio 무료 키 발급 페이지 열기</a>
         </div>
       </div>
@@ -483,7 +485,11 @@
   let students = store.get('ilji_students', DEFAULT_STUDENTS);
   let logs = store.get('ilji_logs', {}); // key: `${dateIso}_${studentId}` -> { date, studentId, memo, done, photoCount, updatedAt }
   let apiKey = store.get('ilji_api_key', '');
-  let modelName = store.get('ilji_model', 'gemini-2.5-flash');
+  let modelName = store.get('ilji_model', 'gemini-3.5-flash-lite');
+  if (!modelName || modelName.startsWith('gemini-2.5-')) {
+    modelName = 'gemini-3.5-flash-lite';
+    store.set('ilji_model', modelName);
+  }
   let customPrompt = store.get('ilji_prompt', DEFAULT_PROMPT);
   let autoDeletePhotos = store.get('ilji_auto_delete', true);
   let logViewMode = 'list';
@@ -1192,9 +1198,20 @@
       store.set('ilji_api_key', apiKey);
       store.set('ilji_model', modelName);
       updateApiBadge();
+      const statusEl = document.getElementById('apiTestStatus');
+      if (statusEl) {
+        statusEl.className = 'rounded-xl px-3 py-2 text-[11px] font-semibold leading-relaxed break-words bg-ok-soft text-ok border border-ok/20';
+        statusEl.textContent = `연결 성공! (${model}) 이제 사진 요약이 바로 됩니다.`;
+      }
       showToast('연결 성공! 이제 사진 요약이 바로 됩니다.');
     } catch (err) {
-      showToast(`연결 실패: ${String(err.message).slice(0, 50)}`);
+      const msg = String(err.message || err);
+      const statusEl = document.getElementById('apiTestStatus');
+      if (statusEl) {
+        statusEl.className = 'rounded-xl px-3 py-2 text-[11px] font-semibold leading-relaxed break-words bg-warn-soft text-warn border border-warn/20';
+        statusEl.textContent = `연결 실패: ${msg}`;
+      }
+      showToast(`연결 실패: ${msg.slice(0, 60)}`);
     }
   });
 
